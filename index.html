@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tools Kreator — Amicro Interactive Lander</title>
+  <meta name="description" content="Tools Kreator — Otomatisasi balasan komentar dan DM untuk produk digital maupun affiliate." />
+
+  <!-- Google Fonts: Outfit (Amicro Primary) & Instrument Serif (Editorial Accent) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN (Pinned Version) -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            amicro: {
+              darkBg: '#121212',
+              darkCard: '#161616',
+              darkStage: '#0d0d0d',
+              darkPill: '#181818',
+              darkActive: '#2a2a2a',
+              lightBg: '#f8f9fa',
+              lightStage: '#f5f6f8',
+            },
+            terracotta: {
+              DEFAULT: '#E04B1F',
+              hover: '#C83E16',
+              deep: '#A6310E',
+              tint: '#FCEEE8',
+              muted: '#E8B8A7',
+            },
+          },
+          fontFamily: {
+            sans: ['"Outfit"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+          },
+          transitionTimingFunction: {
+            amicro: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            'amicro-exit': 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+          },
+          transitionDuration: {
+            140: '140ms',
+            180: '180ms',
+            220: '220ms',
+            250: '250ms',
+            280: '280ms',
+          },
+          keyframes: {
+            amicroEnter: {
+              '0%': { opacity: '0', transform: 'translateY(8px) scale(0.99)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            },
+            amicroPop: {
+              '0%': { transform: 'scale(1)' },
+              '45%': { transform: 'scale(1.015)' },
+              '100%': { transform: 'scale(1)' },
+            },
+            arrowNudge: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '50%': { transform: 'translateX(4px)' },
+            },
+            toastIn: {
+              '0%': { opacity: '0', transform: 'translate(-50%, 10px) scale(0.96)' },
+              '100%': { opacity: '1', transform: 'translate(-50%, 0) scale(1)' },
+            },
+          },
+          animation: {
+            'enter-0': 'amicroEnter 0.25s cubic-bezier(0.16, 1, 0.3, 1) 0ms both',
+            'enter-1': 'amicroEnter 0.25s cubic-bezier(0.16, 1, 0.3, 1) 15ms both',
+            'enter-2': 'amicroEnter 0.25s cubic-bezier(0.16, 1, 0.3, 1) 30ms both',
+            'enter-3': 'amicroEnter 0.25s cubic-bezier(0.16, 1, 0.3, 1) 45ms both',
+            'enter-4': 'amicroEnter 0.25s cubic-bezier(0.16, 1, 0.3, 1) 50ms both',
+            'amicro-pop': 'amicroPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) 1',
+            'arrow-nudge': 'arrowNudge 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite',
+            'toast-in': 'toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-amicro: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-exit: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    html, body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Amicro Card Elevation Tokens */
+    .amicro-card {
+      background-color: #ffffff;
+      border: 1px solid rgba(229, 229, 229, 0.85);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 12px 28px -6px rgba(0, 0, 0, 0.05);
+      transition: border-color 180ms var(--ease-amicro), transform 200ms var(--ease-amicro), box-shadow 200ms var(--ease-amicro);
+    }
+    .amicro-card:hover {
+      border-color: #d4d4d4;
+    }
+    .dark .amicro-card {
+      background-color: #161616;
+      border-color: rgba(255, 255, 255, 0.07);
+      box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+    .dark .amicro-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Amicro Preview Stage Canvas */
+    .amicro-stage {
+      background-color: #f5f6f8;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+    .dark .amicro-stage {
+      background-color: #0d0d0d;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Amicro Spotlight Card Micro-Interaction */
+    .spotlight-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms var(--ease-amicro);
+      background: radial-gradient(
+        260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(224, 75, 31, 0.09),
+        transparent 70%
+      );
+    }
+    .dark .spotlight-card::before {
+      background: radial-gradient(
+        280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(255, 255, 255, 0.075),
+        transparent 70%
+      );
+    }
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Subtle 3D Tilt Stage */
+    .tilt-stage {
+      transform-style: preserve-3d;
+      transition: transform 200ms var(--ease-amicro);
+      will-change: transform;
+    }
+
+    /* Carousel Drag Viewport */
+    .carousel-viewport {
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Hide horizontal scrollbar on compact chapter pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Expandable card body smooth sub-300ms grid reveal */
+    .expand-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 240ms var(--ease-amicro), opacity 200ms var(--ease-amicro);
+    }
+    .expand-panel.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .expand-panel > div {
+      overflow: hidden;
+    }
+
+    /* Reduced Motion Support */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .tilt-stage {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-amicro-lightBg dark:bg-amicro-darkBg text-black dark:text-[#f0f0f0] font-sans min-h-screen flex flex-col items-center justify-start px-4 py-4 sm:py-7 selection:bg-terracotta selection:text-white transition-colors duration-220 ease-amicro">
+
+  <!-- Slim Amicro Lander Container -->
+  <main class="w-full max-w-[460px] mx-auto flex flex-col gap-5 pb-12">
+
+    <!-- 1. STICKY ISLAND PILL NAVIGATION + THEME SWITCHER -->
+    <header class="animate-enter-0 sticky top-3 z-40 flex items-center justify-between gap-2">
+      <!-- Brand Pill -->
+      <a
+        href="#section-galeri"
+        class="flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1.5 border bg-white/90 dark:bg-[#181818]/90 border-neutral-200/80 dark:border-white/[0.08] backdrop-blur-xl shadow-sm hover:border-neutral-300 dark:hover:border-white/[0.18] transition-all duration-180 ease-amicro active:scale-95 shrink-0"
+      >
+        <span class="w-6 h-6 rounded-full bg-terracotta flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="flex items-center gap-[2px]">
+            <span class="w-1 h-1 rounded-full bg-white"></span>
+            <span class="w-1 h-1 rounded-full bg-white"></span>
+            <span class="w-1 h-1 rounded-full bg-white"></span>
+          </span>
+        </span>
+        <span class="text-[13px] font-semibold tracking-[-0.015em] text-black dark:text-white leading-none">Tools Kreator</span>
+      </a>
+
+      <!-- Amicro Island Filter Pill Bar -->
+      <nav
+        id="topPillNav"
+        aria-label="Navigasi Halaman"
+        class="relative flex items-center p-1 rounded-full border shadow-inner bg-neutral-200/70 dark:bg-[#181818]/95 border-neutral-300/40 dark:border-white/[0.06] backdrop-blur-xl"
+      >
+        <span
+          id="navPillIndicator"
+          aria-hidden="true"
+          class="absolute top-1 bottom-1 left-1 rounded-full bg-white dark:bg-[#2a2a2a] shadow-sm transition-all duration-220 ease-amicro pointer-events-none"
+        ></span>
+        <button
+          type="button"
+          data-nav-target="section-galeri"
+          class="nav-pill-btn relative z-10 px-2.5 sm:px-3 py-1 rounded-full text-[12px] font-medium transition-colors duration-180 ease-amicro text-black dark:text-white"
+        >
+          Slide
+        </button>
+        <button
+          type="button"
+          data-nav-target="section-keunggulan"
+          class="nav-pill-btn relative z-10 px-2.5 sm:px-3 py-1 rounded-full text-[12px] font-medium transition-colors duration-180 ease-amicro text-black/65 hover:text-black dark:text-[#767676] dark:hover:text-white"
+        >
+          Fitur
+        </button>
+        <button
+          type="button"
+          data-nav-target="section-klaim"
+          class="nav-pill-btn relative z-10 px-2.5 sm:px-3 py-1 rounded-full text-[12px] font-medium transition-colors duration-180 ease-amicro text-black/65 hover:text-black dark:text-[#767676] dark:hover:text-white"
+        >
+          Promo
+        </button>
+      </nav>
+
+      <!-- Dark / Light Mode Toggle -->
+      <button
+        id="themeToggleBtn"
+        type="button"
+        aria-label="Ubah tema gelap atau terang"
+        title="Ubah tema"
+        class="size-8 rounded-full border flex items-center justify-center shrink-0 bg-white/90 dark:bg-[#181818]/90 border-neutral-200/80 dark:border-white/[0.08] text-neutral-700 dark:text-neutral-300 hover:border-neutral-300 dark:hover:border-white/20 hover:text-black dark:hover:text-white backdrop-blur-xl transition-all duration-180 ease-amicro hover:scale-105 active:scale-92"
+      >
+        <!-- Sun icon (shown in dark mode) -->
+        <svg id="iconSun" class="w-3.5 h-3.5 block dark:block hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <!-- Moon icon (shown in light mode) -->
+        <svg id="iconMoon" class="w-3.5 h-3.5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 2. AMICRO MINIMAL EXPANDED SHOWCASE CARD (CAROUSEL 1:1) -->
+    <section id="section-galeri" aria-label="Galeri Tools Kreator" class="animate-enter-1 scroll-mt-20">
+      <article class="amicro-card group/card rounded-[28px] p-3 sm:p-3.5">
+
+        <!-- Stage Canvas Wrapper (dengan 3D Subtle Tilt) -->
+        <div id="tiltContainer" class="tilt-stage amicro-stage relative w-full aspect-square rounded-[22px] overflow-hidden border border-black/[0.04] dark:border-white/[0.05]">
+
+          <!-- Floating Slide Counter Badge -->
+          <div class="pointer-events-none absolute top-3 right-3 z-20 flex items-center gap-1.5 rounded-full px-2.5 py-1 bg-black/65 dark:bg-[#181818]/85 text-white border border-white/10 backdrop-blur-md">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            <span id="slideCounter" class="text-[11px] font-semibold tabular-nums tracking-wide">01 / 07</span>
+          </div>
+
+          <!-- Viewport Drag & Swipe -->
+          <div id="carouselViewport" class="carousel-viewport w-full h-full overflow-hidden cursor-grab active:cursor-grabbing">
+            <div id="carouselTrack" class="flex w-full h-full will-change-transform">
+
+              <!-- SLIDE 1: Cover Utama dibales.ai -->
+              <div class="w-full h-full shrink-0 relative bg-[#FAF8F4]" data-slide-index="0">
+                <img
+                  src="https://raw.githubusercontent.com/gerryramdani-star/dibales-ai/refs/heads/main/asset/slide-1-dibales-ai.png"
+                  alt="Tools Kreator — dibales.ai"
+                  onerror="handleImageFallback(this)"
+                  class="slide-img block w-full h-full object-cover"
+                  draggable="false"
+                />
+                <div class="slide-fallback hidden absolute inset-0 flex flex-col items-center justify-center gap-4 p-7 sm:p-9 bg-[#FAF8F4] text-center select-none">
+                  <div class="w-14 h-14 rounded-full bg-terracotta flex items-center justify-center">
+                    <span class="flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                      <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                      <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                    </span>
+                  </div>
+                  <p class="text-[28px] sm:text-[32px] font-extrabold tracking-[-0.02em] text-terracotta leading-none">dibales.ai</p>
+                  <p class="text-[13px] font-medium text-neutral-600 max-w-[240px]">Otomatisasi balasan komentar &amp; DM untuk konten kreator.</p>
+                </div>
+              </div>
+
+              <!-- SLIDE 2: Jadi dibales.ai Itu Apa Sih? -->
+              <div class="w-full h-full shrink-0 relative bg-[#FAF8F4]" data-slide-index="1">
+                <img alt="Jadi dibales.ai Itu Apa Sih?" class="slide-img hidden w-full h-full object-cover" draggable="false" />
+                <div class="slide-fallback absolute inset-0 flex flex-col items-center justify-between p-7 sm:p-9 bg-[#FAF8F4] select-none overflow-hidden">
+                  <svg class="absolute top-6 left-6 w-16 h-11 text-terracotta-muted/70" viewBox="0 0 64 44" fill="none" aria-hidden="true">
+                    <rect x="2" y="8" width="52" height="26" rx="13" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M44 33L52 38L49 30" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                  <svg class="absolute top-7 right-6 w-20 h-14 text-terracotta-muted/80" viewBox="0 0 80 54" fill="none" aria-hidden="true">
+                    <rect x="2" y="4" width="72" height="36" rx="9" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="14" y1="16" x2="58" y2="16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="14" y1="24" x2="46" y2="24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M58 40L64 48L66 40" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                  <svg class="absolute bottom-8 left-6 w-20 h-14 text-terracotta-muted/75" viewBox="0 0 80 54" fill="none" aria-hidden="true">
+                    <rect x="4" y="4" width="70" height="34" rx="9" stroke="currentColor" stroke-width="1.5"/>
+                    <line x1="16" y1="16" x2="56" y2="16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="16" y1="24" x2="48" y2="24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M18 38L12 46L26 38" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+
+                  <div class="h-4"></div>
+
+                  <div class="relative z-10 flex items-center gap-3.5 sm:gap-4 my-auto">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-terracotta flex items-center justify-center shrink-0 relative">
+                      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FAF8F4] flex items-center justify-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                      </div>
+                      <span class="absolute top-0 right-0 w-4 h-7 bg-terracotta rounded-tr-xl rounded-tl-md"></span>
+                    </div>
+                    <div class="text-left">
+                      <p class="text-lg sm:text-xl font-medium text-terracotta text-right pr-4 leading-tight">Jadi</p>
+                      <p class="text-[30px] sm:text-[36px] font-extrabold tracking-[-0.02em] text-terracotta leading-[0.95]">dibales.ai</p>
+                      <p class="text-xl sm:text-2xl font-medium text-terracotta text-right mt-1 leading-tight">Itu Apa Sih?</p>
+                    </div>
+                  </div>
+
+                  <div class="relative z-10 inline-flex items-center justify-center w-20 h-7 rounded-full border border-terracotta text-terracotta">
+                    <svg class="w-9 h-3.5" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+                      <path d="M2 7H33M33 7L27.5 2M33 7L27.5 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SLIDE 3: Itu loh tools yang biasa dipakai konten kreator -->
+              <div class="w-full h-full shrink-0 relative bg-[#FAF8F4]" data-slide-index="2">
+                <img alt="Itu loh tools yang biasa dipakai konten kreator di konten mereka." class="slide-img hidden w-full h-full object-cover" draggable="false" />
+                <div class="slide-fallback absolute inset-0 flex flex-col justify-between p-6 sm:p-7 bg-[#FAF8F4] select-none">
+                  <h2 class="text-center text-[19px] sm:text-[22px] font-medium tracking-[-0.015em] text-terracotta leading-snug pt-1">
+                    Itu loh tools yang biasa dipakai konten kreator di konten mereka.
+                  </h2>
+
+                  <div class="bg-[#EDEBE6] border border-[#E4DDD2] rounded-2xl p-3 flex flex-col gap-2.5 text-[#1B1917]">
+                    <div class="flex items-center justify-between bg-white rounded-xl px-3 py-1.5 border border-[#E4DDD2]/70">
+                      <span class="text-[10px] font-extrabold text-terracotta tracking-tight">dibales.ai</span>
+                      <div class="flex items-center gap-2 text-[9px] font-medium text-[#6B655E]">
+                        <span class="bg-terracotta text-white px-2 py-0.5 rounded-md font-semibold">Home</span>
+                        <span>Produk</span>
+                        <span>Harga</span>
+                      </div>
+                      <span class="w-4 h-4 rounded bg-[#1B1917] inline-block"></span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="bg-terracotta text-white rounded-xl p-3 flex flex-col justify-between min-h-[116px]">
+                        <span class="text-[8px] uppercase tracking-wider text-white/80 font-medium">Chat Marketing</span>
+                        <div>
+                          <p class="text-[14px] sm:text-[15px] font-extrabold leading-[1.08] tracking-tight">Semua,<br/>Bisa,<br/>dibales.ai</p>
+                          <span class="inline-block mt-2 bg-[#1B1917] text-white text-[8px] font-semibold px-2.5 py-1 rounded-full">Mulai Sekarang</span>
+                        </div>
+                      </div>
+                      <div class="bg-[#161616] text-white rounded-xl p-3 flex flex-col justify-between min-h-[116px]">
+                        <div class="flex items-center justify-between">
+                          <span class="text-[8px] text-white/60 font-medium">Auto DM Flow</span>
+                          <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                          <div class="bg-white text-[#1B1917] text-[8px] font-medium px-2 py-1.5 rounded-lg">Komen "MAU" terdeteksi</div>
+                          <div class="bg-terracotta text-white text-[8px] font-semibold px-2 py-1.5 rounded-lg self-end">DM terkirim otomatis</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p class="text-center text-[11px] font-medium text-[#1B1917] leading-tight pt-0.5">
+                      Dipercaya oleh <span class="font-bold text-terracotta">10.000+ kreator</span> dan brand terbaik di Indonesia
+                    </p>
+                  </div>
+
+                  <div class="flex justify-center">
+                    <div class="inline-flex items-center justify-center w-20 h-7 rounded-full border border-terracotta text-terracotta">
+                      <svg class="w-9 h-3.5" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+                        <path d="M2 7H33M33 7L27.5 2M33 7L27.5 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SLIDE 4: Sering, kan? nemuin konten kreator... -->
+              <div class="w-full h-full shrink-0 relative bg-[#FAF8F4]" data-slide-index="3">
+                <img alt="Sering, kan? nemuin konten kreator yang selalu minta buat tulis komentar di kolom komentar." class="slide-img hidden w-full h-full object-cover" draggable="false" />
+                <div class="slide-fallback absolute inset-0 flex flex-col justify-between p-6 sm:p-8 bg-[#FAF8F4] select-none">
+                  <div class="space-y-3 pt-1">
+                    <p class="text-[16px] sm:text-[18px] leading-[1.35] text-terracotta font-normal">
+                      Sering, kan? nemuin konten kreator yang selalu <strong class="font-extrabold">minta buat tulis komentar di kolom komentar.</strong>
+                    </p>
+                    <p class="text-[15px] sm:text-[17px] leading-[1.35] text-terracotta font-normal">
+                      Seperti, &ldquo;Komen MAU yaa kalau mau aksesnya&rdquo;.
+                    </p>
+                  </div>
+
+                  <div class="bg-white border border-[#E4DDD2] rounded-2xl p-4 flex flex-col gap-3 text-[#1B1917]">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-3.5">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.1C1.7 8.4 3.5 5 6.8 5c2 0 3.5 1.1 5.2 3 1.7-1.9 3.2-3 5.2-3 3.3 0 5.1 3.4 4 6.4-1.7 4.5-9.2 9.1-9.2 9.1Z" stroke-linejoin="round"/></svg>
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5a8.5 8.5 0 1 1 17 0Z" stroke-linejoin="round"/></svg>
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 4 10 15M21 4l-7 17-4-6-6-4 17-7Z" stroke-linejoin="round"/></svg>
+                      </div>
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21V4Z" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <div class="flex -space-x-1.5">
+                        <span class="w-5 h-5 rounded-full bg-terracotta text-white text-[8px] font-bold flex items-center justify-center ring-2 ring-white">A</span>
+                        <span class="w-5 h-5 rounded-full bg-[#1B1917] text-white text-[8px] font-bold flex items-center justify-center ring-2 ring-white">M</span>
+                      </div>
+                      <p class="text-[11px]">Liked by <strong class="font-bold">mb.dp</strong> and others</p>
+                    </div>
+                    <div class="text-[11.5px] leading-snug">
+                      <strong class="font-bold">jason.creator</strong> Komen MAU yaa kalau mau aksesnya
+                      <p class="text-[10.5px] text-[#9A938A] mt-1">Hide all comments</p>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-center">
+                    <div class="inline-flex items-center justify-center w-20 h-7 rounded-full border border-terracotta text-terracotta">
+                      <svg class="w-9 h-3.5" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+                        <path d="M2 7H33M33 7L27.5 2M33 7L27.5 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SLIDE 5: Nah di sinilah dibales.ai ambil peran -->
+              <div class="w-full h-full shrink-0 relative bg-[#FAF8F4]" data-slide-index="4">
+                <img alt="Nah di sinilah dibales.ai ambil peran. Balasan otomatis dan DM otomatis dari kreator." class="slide-img hidden w-full h-full object-cover" draggable="false" />
+                <div class="slide-fallback absolute inset-0 flex flex-col justify-between p-6 sm:p-8 bg-[#FAF8F4] select-none">
+                  <div class="space-y-2.5 pt-1">
+                    <p class="text-[15px] sm:text-[17px] text-terracotta font-normal leading-snug">
+                      Nah di sinilah dibales.ai ambil peran.
+                    </p>
+                    <p class="text-[15px] sm:text-[17px] text-terracotta font-normal leading-[1.3]">
+                      Ketika kamu ketik MAU di kolom komentar <strong class="font-extrabold">kamu bakal dapat balasan otomatis dan DM otomatis dari kreator.</strong>
+                    </p>
+                  </div>
+
+                  <div class="bg-terracotta rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="flex items-end gap-2.5">
+                      <span class="w-7 h-7 rounded-full bg-[#FAF8F4] text-terracotta text-[10px] font-extrabold flex items-center justify-center shrink-0">KR</span>
+                      <div class="bg-white rounded-2xl p-3.5 text-[#1B1917] flex-1">
+                        <p class="text-[12px] sm:text-[13px] leading-snug font-medium">
+                          Halo kak, ini soal 27 template caption yang tadi kamu komen di reels. Mau kita kirim sekarang?
+                        </p>
+                        <div class="mt-2.5 bg-[#EFECE5] text-[#1B1917] text-center text-[11px] font-semibold py-2 rounded-lg">
+                          Ya, saya mau
+                        </div>
+                      </div>
+                    </div>
+                    <div class="bg-[#FAF8F4] rounded-full px-3.5 py-2 flex items-center justify-between text-[11px] text-[#9A938A]">
+                      <span>Message...</span>
+                      <span class="font-semibold text-terracotta text-[10px]">Terkirim</span>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-center">
+                    <div class="inline-flex items-center justify-center w-20 h-7 rounded-full border border-terracotta text-terracotta">
+                      <svg class="w-9 h-3.5" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+                        <path d="M2 7H33M33 7L27.5 2M33 7L27.5 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SLIDE 6: Cocok Buat Kamu Yang Mau Jualan Produk Digital Maupun Affiliate -->
+              <div class="w-full h-full shrink-0 relative bg-[#FAF8F4]" data-slide-index="5">
+                <img alt="Cocok Buat Kamu Yang Mau Jualan Produk Digital Maupun Affiliate." class="slide-img hidden w-full h-full object-cover" draggable="false" />
+                <div class="slide-fallback absolute inset-0 flex flex-col items-center justify-between p-7 sm:p-9 bg-[#FAF8F4] text-center select-none">
+                  <div class="h-4"></div>
+
+                  <div class="space-y-5 my-auto">
+                    <p class="text-[26px] sm:text-[30px] font-normal tracking-tight text-terracotta leading-[1.15]">
+                      Cocok Buat Kamu<br/>Yang Mau
+                    </p>
+                    <p class="font-serif text-[36px] sm:text-[42px] text-terracotta leading-[1.02] tracking-tight">
+                      Jualan Produk Digital<br/>Maupun Affiliate.
+                    </p>
+                  </div>
+
+                  <div class="inline-flex items-center justify-center w-20 h-7 rounded-full border border-terracotta text-terracotta">
+                    <svg class="w-9 h-3.5" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+                      <path d="M2 7H33M33 7L27.5 2M33 7L27.5 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SLIDE 7: Mau Dapet potongan langsung Rp20.000? -->
+              <div class="w-full h-full shrink-0 relative bg-terracotta" data-slide-index="6">
+                <img alt="Mau Dapet potongan langsung Rp20.000? Klik tombol dibawah untuk klaim dan dapat aksesnya" class="slide-img hidden w-full h-full object-cover" draggable="false" />
+                <div class="slide-fallback absolute inset-0 flex flex-col items-center justify-center gap-6 p-7 sm:p-9 bg-terracotta text-center select-none">
+                  <h2 class="font-serif text-[40px] sm:text-[48px] text-[#FAF8F4] leading-[0.98] tracking-tight">
+                    Mau Dapet potongan<br/>langsung Rp20.000?
+                  </h2>
+
+                  <div class="relative bg-[#FAF8F4] text-terracotta rounded-full px-7 py-4 sm:px-9 sm:py-5 max-w-[330px]">
+                    <p class="font-serif text-[23px] sm:text-[26px] leading-[1.12]">
+                      Klik tombol dibawah<br/>untuk klaim dan dapat aksesnya
+                    </p>
+                    <svg class="absolute -bottom-3 right-12 w-5 h-4 text-[#FAF8F4]" viewBox="0 0 20 16" fill="currentColor" aria-hidden="true">
+                      <path d="M0 0L16 14L14 0H0Z"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Amicro Minimal Card Footer: Active Slide Title, Subtitle & Hover/Tap Copy Action -->
+        <div class="flex items-center justify-between gap-3 pt-3.5 px-1">
+          <div class="min-w-0 flex-1">
+            <h1 id="activeSlideTitle" class="text-[16px] sm:text-[17px] font-semibold tracking-[-0.015em] text-black dark:text-white truncate">
+              Kenalan dengan dibales.ai
+            </h1>
+            <p id="activeSlideSubtitle" class="text-[12.5px] font-medium text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+              Geser atau pilih bab di bawah untuk lihat alurnya
+            </p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="copyShareBtn"
+              type="button"
+              title="Salin link akses"
+              aria-label="Salin link akses"
+              class="size-8 rounded-lg flex items-center justify-center cursor-pointer border border-neutral-200/80 dark:border-white/[0.08] bg-neutral-100/80 dark:bg-white/[0.05] hover:bg-neutral-200/80 dark:hover:bg-white/[0.12] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-all duration-180 ease-amicro hover:scale-105 active:scale-92"
+            >
+              <svg id="copyIconDefault" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+              <svg id="copyIconDone" class="w-3.5 h-3.5 text-emerald-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"></path>
+              </svg>
+            </button>
+
+            <button
+              id="prevBtn"
+              type="button"
+              aria-label="Slide sebelumnya"
+              class="size-8 rounded-lg flex items-center justify-center border border-neutral-200/80 dark:border-white/[0.08] bg-neutral-100/80 dark:bg-white/[0.05] text-black dark:text-white hover:bg-neutral-200/80 dark:hover:bg-white/[0.12] transition-all duration-180 ease-amicro hover:scale-105 active:scale-92 disabled:opacity-30 disabled:pointer-events-none"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <button
+              id="nextBtn"
+              type="button"
+              aria-label="Slide berikutnya"
+              class="size-8 rounded-lg flex items-center justify-center border border-neutral-200/80 dark:border-white/[0.08] bg-black dark:bg-[#2a2a2a] text-white hover:bg-terracotta dark:hover:bg-terracotta hover:border-terracotta transition-all duration-180 ease-amicro hover:scale-105 active:scale-92"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chapter Pill Navigation Bar (Amicro Filter Pill Style) -->
+        <div class="mt-3 pt-3 border-t border-neutral-200/70 dark:border-white/[0.06]">
+          <div
+            id="chapterPills"
+            role="tablist"
+            aria-label="Pilih bab slide"
+            class="flex items-center gap-1 p-1 rounded-full border shadow-inner bg-neutral-200/50 dark:bg-[#181818] border-neutral-300/30 dark:border-white/5 overflow-x-auto no-scrollbar"
+          >
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. KARTU INTERAKTIF KEUNGGULAN (SPOTLIGHT + EXPAND + LIVE DEMO) -->
+    <section id="section-keunggulan" aria-label="Keunggulan Interaktif" class="animate-enter-2 scroll-mt-20 flex flex-col gap-3">
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <h2 class="text-[15px] font-semibold tracking-[-0.015em] text-black dark:text-white">Cara Kerja &amp; Keunggulan</h2>
+          <p class="text-[12px] text-neutral-500 dark:text-neutral-400">Ketuk kartu untuk melihat simulasi interaktif</p>
+        </div>
+        <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-neutral-200/70 dark:bg-white/[0.07] text-neutral-600 dark:text-neutral-300">
+          3 Fitur Inti
+        </span>
+      </div>
+
+      <!-- Interactive Card 01: Simulasi Auto-DM -->
+      <article class="amicro-card spotlight-card rounded-[22px] p-4 cursor-pointer" data-feature-card="0">
+        <button type="button" class="feature-toggle w-full text-left flex items-start justify-between gap-3 focus:outline-none">
+          <div class="flex items-start gap-3">
+            <span class="mt-0.5 text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-md bg-terracotta/12 text-terracotta dark:bg-terracotta/20 dark:text-[#ff784f]">01</span>
+            <div>
+              <h3 class="text-[14px] font-semibold tracking-[-0.01em] text-black dark:text-white">Balasan Komentar &amp; DM Otomatis</h3>
+              <p class="text-[12.5px] text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                Aktif otomatis saat audiens mengetik kata kunci seperti &ldquo;MAU&rdquo; di konten Anda.
+              </p>
+            </div>
+          </div>
+          <span class="feature-chevron size-6 rounded-full bg-neutral-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0 text-neutral-500 dark:text-neutral-400 transition-transform duration-200 ease-amicro">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+
+        <!-- Expandable Live Mini Simulator -->
+        <div class="expand-panel is-open" data-feature-panel="0">
+          <div class="pt-3.5 mt-3.5 border-t border-neutral-200/70 dark:border-white/[0.06]">
+            <div class="amicro-stage rounded-2xl p-3 border border-black/[0.04] dark:border-white/[0.05] flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10.5px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Simulasi Trigger Komentar</span>
+                <span id="simStatusBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-200 dark:bg-white/[0.08] text-neutral-600 dark:text-neutral-300 transition-colors duration-180">Siap diuji</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  id="simTriggerBtn"
+                  type="button"
+                  class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-black dark:bg-[#2a2a2a] text-white hover:bg-terracotta dark:hover:bg-terracotta transition-all duration-180 ease-amicro active:scale-95"
+                >
+                  Komen &ldquo;MAU&rdquo;
+                </button>
+                <span class="text-[11.5px] text-neutral-500 dark:text-neutral-400">untuk tes respon DM</span>
+              </div>
+              <div id="simOutput" class="hidden rounded-xl p-2.5 bg-white dark:bg-[#161616] border border-neutral-200/80 dark:border-white/[0.08] text-[12px] leading-snug text-neutral-800 dark:text-neutral-200">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-semibold text-terracotta text-[11px]">dibales.ai Auto-DM</span>
+                  <span class="text-[10px] text-emerald-500 font-medium">Terkirim &lt;1 dtk</span>
+                </div>
+                Halo kak! Ini link akses &amp; potongan Rp20.000 yang tadi kamu komen. Langsung klik di bawah ya!
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Interactive Card 02: Produk Digital & Affiliate Switcher -->
+      <article class="amicro-card spotlight-card rounded-[22px] p-4 cursor-pointer" data-feature-card="1">
+        <button type="button" class="feature-toggle w-full text-left flex items-start justify-between gap-3 focus:outline-none">
+          <div class="flex items-start gap-3">
+            <span class="mt-0.5 text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-md bg-terracotta/12 text-terracotta dark:bg-terracotta/20 dark:text-[#ff784f]">02</span>
+            <div>
+              <h3 class="text-[14px] font-semibold tracking-[-0.01em] text-black dark:text-white">Cocok Produk Digital &amp; Affiliate</h3>
+              <p class="text-[12.5px] text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                Kirim link produk, katalog, atau halaman penawaran tepat saat minat audiens paling tinggi.
+              </p>
+            </div>
+          </div>
+          <span class="feature-chevron size-6 rounded-full bg-neutral-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0 text-neutral-500 dark:text-neutral-400 transition-transform duration-200 ease-amicro">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+
+        <div class="expand-panel" data-feature-panel="1">
+          <div class="pt-3.5 mt-3.5 border-t border-neutral-200/70 dark:border-white/[0.06]">
+            <div class="amicro-stage rounded-2xl p-3 border border-black/[0.04] dark:border-white/[0.05] flex flex-col gap-2.5">
+              <div class="inline-flex self-start p-0.5 rounded-full bg-neutral-200/70 dark:bg-[#181818] border border-neutral-300/30 dark:border-white/5">
+                <button type="button" data-usecase="digital" class="usecase-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-white dark:bg-[#2a2a2a] text-black dark:text-white shadow-sm transition-all duration-180 ease-amicro">
+                  Produk Digital
+                </button>
+                <button type="button" data-usecase="affiliate" class="usecase-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-neutral-500 dark:text-[#767676] transition-all duration-180 ease-amicro">
+                  Affiliate
+                </button>
+              </div>
+              <p id="usecaseText" class="text-[12px] text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                Kirim link e-book, template, kelas online, atau lead magnet otomatis ke DM tanpa menyuruh audiens klik link di bio.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Interactive Card 03: Scale Interaksi -->
+      <article class="amicro-card spotlight-card rounded-[22px] p-4 cursor-pointer" data-feature-card="2">
+        <button type="button" class="feature-toggle w-full text-left flex items-start justify-between gap-3 focus:outline-none">
+          <div class="flex items-start gap-3">
+            <span class="mt-0.5 text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-md bg-terracotta/12 text-terracotta dark:bg-terracotta/20 dark:text-[#ff784f]">03</span>
+            <div>
+              <h3 class="text-[14px] font-semibold tracking-[-0.01em] text-black dark:text-white">Dipakai 10.000+ Kreator Indonesia</h3>
+              <p class="text-[12.5px] text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                Alur kerja praktis untuk kreator dan brand yang ingin scale interaksi secara konsisten.
+              </p>
+            </div>
+          </div>
+          <span class="feature-chevron size-6 rounded-full bg-neutral-100 dark:bg-white/[0.06] flex items-center justify-center shrink-0 text-neutral-500 dark:text-neutral-400 transition-transform duration-200 ease-amicro">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+
+        <div class="expand-panel" data-feature-panel="2">
+          <div class="pt-3.5 mt-3.5 border-t border-neutral-200/70 dark:border-white/[0.06]">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="amicro-stage rounded-xl p-2.5 text-center border border-black/[0.04] dark:border-white/[0.05]">
+                <p class="text-[15px] font-bold tracking-tight text-black dark:text-white tabular-nums">10K+</p>
+                <p class="text-[10.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">Kreator Aktif</p>
+              </div>
+              <div class="amicro-stage rounded-xl p-2.5 text-center border border-black/[0.04] dark:border-white/[0.05]">
+                <p class="text-[15px] font-bold tracking-tight text-black dark:text-white tabular-nums">24/7</p>
+                <p class="text-[10.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">Balas Otomatis</p>
+              </div>
+              <div class="amicro-stage rounded-xl p-2.5 text-center border border-black/[0.04] dark:border-white/[0.05]">
+                <p class="text-[15px] font-bold tracking-tight text-terracotta tabular-nums">Rp20rb</p>
+                <p class="text-[10.5px] text-neutral-500 dark:text-neutral-400 mt-0.5">Potongan Langsung</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. BLOK CTA UTAMA (AMICRO SPOTLIGHT + TACTILE ACTION) -->
+    <section
+      id="section-klaim"
+      aria-label="Aksi Klaim Akses"
+      class="animate-enter-3 scroll-mt-20"
+    >
+      <div
+        id="ctaCard"
+        class="amicro-card spotlight-card rounded-[26px] p-5 sm:p-6 transition-all duration-220 ease-amicro"
+      >
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <span class="inline-flex items-center gap-1.5 bg-terracotta/12 dark:bg-terracotta/20 text-terracotta dark:text-[#ff784f] text-[11px] font-semibold tracking-tight px-3 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            Potongan Langsung Rp20.000
+          </span>
+          <span class="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">Akses Instan</span>
+        </div>
+
+        <h2 class="text-[22px] sm:text-[24px] font-semibold tracking-[-0.019em] text-black dark:text-white leading-[1.18]">
+          Ubah komentar jadi konversi
+          <span class="font-serif italic font-normal text-terracotta text-[27px] sm:text-[30px] leading-none"> otomatis.</span>
+        </h2>
+        <p class="text-[13px] text-neutral-600 dark:text-neutral-400 leading-relaxed mt-2">
+          Balas komentar dan kirim link produk digital maupun affiliate langsung ke DM audiens tanpa perlu membalas satu per satu.
+        </p>
+
+        <!-- Info Kode Voucher Potongan Langsung -->
+        <div class="mt-4 amicro-stage rounded-2xl p-3 border border-dashed border-terracotta/45 dark:border-terracotta/50 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400 leading-tight">
+              Pakai kode voucher untuk potongan langsung:
+            </p>
+            <div class="flex items-center gap-2 mt-1">
+              <span id="voucherCodeDisplay" class="font-mono text-[15px] font-bold tracking-[0.12em] text-terracotta dark:text-[#ff784f]">HEMAT20</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-terracotta/12 dark:bg-terracotta/20 text-terracotta dark:text-[#ff784f]">-Rp20.000</span>
+            </div>
+          </div>
+          <button
+            id="copyVoucherBtn"
+            type="button"
+            aria-label="Salin kode voucher HEMAT20"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[12px] font-semibold border border-neutral-200/80 dark:border-white/[0.08] bg-white dark:bg-[#1e1e1e] text-black dark:text-white hover:border-terracotta/50 hover:text-terracotta dark:hover:text-[#ff784f] transition-all duration-180 ease-amicro active:scale-95"
+          >
+            <svg id="voucherCopyIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <svg id="voucherDoneIcon" class="w-3.5 h-3.5 text-emerald-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            <span id="voucherCopyLabel">Salin</span>
+          </button>
+        </div>
+
+        <div class="mt-4 flex flex-col gap-2.5">
+          <a
+            id="ctaButton"
+            href="https://dibales.ai"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group w-full inline-flex items-center justify-between bg-terracotta text-white font-semibold text-[15px] px-5 py-3.5 rounded-2xl shadow-[0_6px_20px_-6px_rgba(224,75,31,0.55)] transition-all duration-180 ease-amicro hover:bg-terracotta-hover hover:-translate-y-[1px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#161616]"
+          >
+            <span id="ctaLabel" class="tracking-[-0.01em]">Klaim Potongan &amp; Akses Sekarang</span>
+            <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center shrink-0 transition-transform duration-200 ease-amicro group-hover:translate-x-0.5">
+              <svg id="ctaArrow" class="w-4 h-4 text-white" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </a>
+
+          <p id="ctaCaption" class="text-center text-[11.5px] text-neutral-500 dark:text-neutral-400 mt-1">
+            Masukkan kode voucher HEMAT20 saat klaim untuk potongan langsung Rp20.000.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FOOTER MINIMAL -->
+    <footer class="animate-enter-4 flex items-center justify-between px-1 pt-1 text-[11.5px] text-neutral-500 dark:text-neutral-500">
+      <span>&copy; 2026 Tools Kreator</span>
+      <button
+        id="backToFirstBtn"
+        type="button"
+        class="font-medium text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors duration-180 ease-amicro py-1 px-2 rounded-full hover:bg-neutral-200/60 dark:hover:bg-white/[0.06]"
+      >
+        Ulangi slide &uarr;
+      </button>
+    </footer>
+  </main>
+
+  <!-- AMICRO MICRO-TOAST -->
+  <div
+    id="amicroToast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-3.5 py-2 rounded-full text-[12px] font-medium bg-[#181818] text-white dark:bg-white dark:text-black border border-white/10 dark:border-black/10 shadow-lg"
+  >
+    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+    <span id="amicroToastText">Tersalin!</span>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * KONFIGURASI LANDER — UBAH URL CTA & ASET GAMBAR DI SINI
+     * ============================================================================
+     * Cukup ganti nilai `ctaUrl` dengan link tujuan Anda (affiliate/checkout/WA).
+     * Jika 6 file .jpg berada di folder yang sama dengan file HTML ini, gambar asli
+     * otomatis tampil. Jika belum, fallback visual 1:1 tetap aktif dengan mulus.
+     */
+    const LANDER_CONFIG = {
+      ctaUrl: 'http://lynk.id/gryzone/p3mzoe9zzoee/checkout',
+      ctaLabel: 'Klaim Potongan & Akses Sekarang',
+      ctaCaption: 'Masukkan kode voucher HEMAT20 saat klaim untuk potongan langsung Rp20.000.',
+      voucherCode: 'HEMAT20',
+      slideSources: [
+        'https://raw.githubusercontent.com/gerryramdani-star/dibales-ai/refs/heads/main/asset/slide-1-dibales-ai.png',
+        'Redesign_content_with_same_concept_2e2a5820.jpg',
+        'Redesign_content_with_same_design_cde39bd6.jpg',
+        'Redesigning_content_with_1_1_ratio_0c5fd379.jpg',
+        'Redesign_content_image_ratio_06fab153.jpg',
+        'Redesigning_content_with_1_1_ratio_ea002457.jpg',
+        'Redesigning_content_with_text_ch…_97e49ab3.jpg',
+      ],
+      slideMeta: [
+        { pill: '01 Cover', title: 'Tools Kreator — dibales.ai', sub: 'Geser untuk lihat alur kerja & potongan Rp20.000' },
+        { pill: '02 Intro', title: 'Jadi dibales.ai Itu Apa Sih?', sub: 'Otomatisasi komentar & DM untuk kreator' },
+        { pill: '03 Tools', title: 'Tools Andalan Konten Kreator', sub: 'Dipercaya 10.000+ kreator & brand Indonesia' },
+        { pill: '04 Komen', title: 'Trigger Komentar Organik', sub: 'Seperti "Komen MAU yaa kalau mau aksesnya"' },
+        { pill: '05 Auto DM', title: 'Balasan & DM Otomatis Instan', sub: 'Kirim link langsung saat minat sedang tinggi' },
+        { pill: '06 Cocok', title: 'Produk Digital & Affiliate', sub: 'Jualan lebih rapi tanpa balas manual satu-satu' },
+        { pill: '07 Promo', title: 'Potongan Langsung Rp20.000', sub: 'Pakai kode HEMAT20 saat klaim di bawah' },
+      ],
+    };
+
+    function handleImageFallback(imgEl) {
+      try {
+        imgEl.classList.add('hidden');
+        const fallback = imgEl.parentElement.querySelector('.slide-fallback');
+        if (fallback) fallback.classList.remove('hidden');
+      } catch (err) {
+        console.error('Fallback render error:', err);
+      }
+    }
+
+    function triggerHaptic(pattern = 10) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (_) {}
+    }
+
+    (function initAmicroLander() {
+      const rootHtml = document.documentElement;
+      const ctaButton = document.getElementById('ctaButton');
+      const ctaLabel = document.getElementById('ctaLabel');
+      const ctaCaption = document.getElementById('ctaCaption');
+      const ctaCard = document.getElementById('ctaCard');
+      const ctaArrow = document.getElementById('ctaArrow');
+
+      // Apply config
+      if (ctaButton && LANDER_CONFIG.ctaUrl) ctaButton.setAttribute('href', LANDER_CONFIG.ctaUrl);
+      if (ctaLabel && LANDER_CONFIG.ctaLabel) ctaLabel.textContent = LANDER_CONFIG.ctaLabel;
+      if (ctaCaption && LANDER_CONFIG.ctaCaption) ctaCaption.textContent = LANDER_CONFIG.ctaCaption;
+      const voucherCodeDisplay = document.getElementById('voucherCodeDisplay');
+      if (voucherCodeDisplay && LANDER_CONFIG.voucherCode) {
+        voucherCodeDisplay.textContent = LANDER_CONFIG.voucherCode;
+      }
+
+      document.querySelectorAll('.slide-img').forEach((img, idx) => {
+        const src = LANDER_CONFIG.slideSources[idx];
+        if (!src) return;
+        const probe = new Image();
+        probe.onload = () => {
+          img.src = src;
+          img.classList.remove('hidden');
+          img.classList.add('block');
+          const fallback = img.parentElement.querySelector('.slide-fallback');
+          if (fallback) fallback.classList.add('hidden');
+        };
+        probe.src = src;
+      });
+
+      // Micro-toast helper (sub-300ms enter)
+      const toastEl = document.getElementById('amicroToast');
+      const toastText = document.getElementById('amicroToastText');
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl || !toastText) return;
+        toastText.textContent = msg;
+        toastEl.classList.remove('hidden');
+        toastEl.classList.add('flex', 'animate-toast-in');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+          toastEl.classList.remove('flex', 'animate-toast-in');
+        }, 2100);
+      }
+
+      // Theme Toggle (Dark default, persisted safely)
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const iconSun = document.getElementById('iconSun');
+      const iconMoon = document.getElementById('iconMoon');
+      function syncThemeIcons() {
+        const isDark = rootHtml.classList.contains('dark');
+        if (iconSun) iconSun.classList.toggle('hidden', !isDark);
+        if (iconMoon) iconMoon.classList.toggle('hidden', isDark);
+      }
+      try {
+        const savedTheme = localStorage.getItem('amicro_tools_kreator_theme');
+        if (savedTheme === 'light') rootHtml.classList.remove('dark');
+      } catch (_) {}
+      syncThemeIcons();
+
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+          rootHtml.classList.toggle('dark');
+          const isDark = rootHtml.classList.contains('dark');
+          syncThemeIcons();
+          triggerHaptic(8);
+          try {
+            localStorage.setItem('amicro_tools_kreator_theme', isDark ? 'dark' : 'light');
+          } catch (_) {}
+          showToast(isDark ? 'Mode Gelap aktif' : 'Mode Terang aktif');
+        });
+      }
+
+      // Top Island Pill Navigation with sliding active indicator
+      const navBtns = Array.from(document.querySelectorAll('.nav-pill-btn'));
+      const navIndicator = document.getElementById('navPillIndicator');
+      let activeNavBtn = navBtns[0];
+
+      function positionNavIndicator(btn) {
+        if (!btn || !navIndicator) return;
+        navIndicator.style.width = `${btn.offsetWidth}px`;
+        navIndicator.style.transform = `translate3d(${btn.offsetLeft - 4}px, 0, 0)`;
+      }
+
+      function setActiveNav(btn) {
+        activeNavBtn = btn;
+        navBtns.forEach((b) => {
+          const isActive = b === btn;
+          b.classList.toggle('text-black', isActive);
+          b.classList.toggle('dark:text-white', isActive);
+          b.classList.toggle('text-black/65', !isActive);
+          b.classList.toggle('dark:text-[#767676]', !isActive);
+        });
+        positionNavIndicator(btn);
+      }
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActiveNav(btn);
+          triggerHaptic(8);
+          const targetId = btn.getAttribute('data-nav-target');
+          const section = document.getElementById(targetId);
+          if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Scroll-spy to keep pill navigation synced
+      const sectionIds = ['section-galeri', 'section-keunggulan', 'section-klaim'];
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const match = navBtns.find((b) => b.getAttribute('data-nav-target') === entry.target.id);
+                if (match) setActiveNav(match);
+              }
+            });
+          },
+          { rootMargin: '-25% 0px -55% 0px', threshold: 0.1 }
+        );
+        sectionIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) observer.observe(el);
+        });
+      }
+
+      requestAnimationFrame(() => positionNavIndicator(activeNavBtn));
+      window.addEventListener('resize', () => positionNavIndicator(activeNavBtn));
+
+      // Carousel + Chapter Pill Navigation (strictly < 300ms physics)
+      const viewport = document.getElementById('carouselViewport');
+      const track = document.getElementById('carouselTrack');
+      const chapterPills = document.getElementById('chapterPills');
+      const slideCounter = document.getElementById('slideCounter');
+      const activeSlideTitle = document.getElementById('activeSlideTitle');
+      const activeSlideSubtitle = document.getElementById('activeSlideSubtitle');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const backToFirstBtn = document.getElementById('backToFirstBtn');
+
+      const slides = Array.from(track.children);
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      const pillButtons = LANDER_CONFIG.slideMeta.map((meta, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-label', `Buka slide ${idx + 1}: ${meta.title}`);
+        btn.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all duration-180 ease-amicro whitespace-nowrap';
+        btn.textContent = meta.pill;
+        btn.addEventListener('click', () => {
+          triggerHaptic(8);
+          goToSlide(idx);
+        });
+        chapterPills.appendChild(btn);
+        return btn;
+      });
+
+      function updateCarouselUI(animate = true) {
+        track.style.transition = animate ? 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
+        track.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
+
+        const currStr = String(currentIndex + 1).padStart(2, '0');
+        const totalStr = String(totalSlides).padStart(2, '0');
+        slideCounter.textContent = `${currStr} / ${totalStr}`;
+
+        const meta = LANDER_CONFIG.slideMeta[currentIndex];
+        if (meta) {
+          activeSlideTitle.textContent = meta.title;
+          activeSlideSubtitle.textContent = meta.sub;
+        }
+
+        pillButtons.forEach((btn, idx) => {
+          const isActive = idx === currentIndex;
+          btn.setAttribute('aria-selected', String(isActive));
+          if (isActive) {
+            btn.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all duration-180 ease-amicro whitespace-nowrap bg-white dark:bg-[#2a2a2a] text-black dark:text-white shadow-sm';
+            btn.scrollIntoView({ behavior: animate ? 'smooth' : 'auto', inline: 'center', block: 'nearest' });
+          } else {
+            btn.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all duration-180 ease-amicro whitespace-nowrap text-black/65 hover:text-black dark:text-[#767676] dark:hover:text-white';
+          }
+        });
+
+        prevBtn.disabled = currentIndex === 0;
+
+        const isLastSlide = currentIndex === totalSlides - 1;
+        if (isLastSlide) {
+          ctaCard.classList.add('ring-1', 'ring-terracotta/70');
+          ctaArrow.classList.add('animate-arrow-nudge');
+          ctaCard.classList.remove('animate-amicro-pop');
+          void ctaCard.offsetWidth;
+          ctaCard.classList.add('animate-amicro-pop');
+        } else {
+          ctaCard.classList.remove('ring-1', 'ring-terracotta/70');
+          ctaArrow.classList.remove('animate-arrow-nudge');
+        }
+      }
+
+      function goToSlide(index) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, index));
+        updateCarouselUI(true);
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (currentIndex > 0) {
+          triggerHaptic(8);
+          goToSlide(currentIndex - 1);
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        triggerHaptic(8);
+        if (currentIndex < totalSlides - 1) {
+          goToSlide(currentIndex + 1);
+        } else {
+          ctaCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          ctaCard.classList.remove('animate-amicro-pop');
+          void ctaCard.offsetWidth;
+          ctaCard.classList.add('animate-amicro-pop');
+        }
+      });
+
+      backToFirstBtn.addEventListener('click', () => {
+        triggerHaptic(8);
+        goToSlide(0);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' && currentIndex < totalSlides - 1) goToSlide(currentIndex + 1);
+        if (e.key === 'ArrowLeft' && currentIndex > 0) goToSlide(currentIndex - 1);
+      });
+
+      // Swipe / Drag Gestures
+      let isDragging = false;
+      let startX = 0;
+      let currentDeltaX = 0;
+      let viewportWidth = viewport.offsetWidth || 380;
+
+      function onDragStart(clientX) {
+        isDragging = true;
+        startX = clientX;
+        currentDeltaX = 0;
+        viewportWidth = viewport.offsetWidth || 380;
+        track.style.transition = 'none';
+      }
+
+      function onDragMove(clientX) {
+        if (!isDragging) return;
+        currentDeltaX = clientX - startX;
+        const atFirst = currentIndex === 0 && currentDeltaX > 0;
+        const atLast = currentIndex === totalSlides - 1 && currentDeltaX < 0;
+        const damped = (atFirst || atLast) ? currentDeltaX * 0.25 : currentDeltaX;
+        track.style.transform = `translate3d(${-currentIndex * viewportWidth + damped}px, 0, 0)`;
+      }
+
+      function onDragEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        const threshold = Math.min(viewportWidth * 0.16, 60);
+        if (currentDeltaX < -threshold && currentIndex < totalSlides - 1) {
+          currentIndex += 1;
+          triggerHaptic(8);
+        } else if (currentDeltaX > threshold && currentIndex > 0) {
+          currentIndex -= 1;
+          triggerHaptic(8);
+        }
+        updateCarouselUI(true);
+      }
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) onDragStart(e.touches[0].clientX);
+      }, { passive: true });
+      viewport.addEventListener('touchmove', (e) => {
+        if (isDragging && e.touches.length === 1) onDragMove(e.touches[0].clientX);
+      }, { passive: true });
+      viewport.addEventListener('touchend', onDragEnd);
+      viewport.addEventListener('touchcancel', onDragEnd);
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        onDragStart(e.clientX);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (isDragging) onDragMove(e.clientX);
+      });
+      window.addEventListener('mouseup', () => {
+        if (isDragging) onDragEnd();
+      });
+
+      // Subtle 3D Tilt on Stage Hover (desktop pointer only)
+      const tiltContainer = document.getElementById('tiltContainer');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (tiltContainer && !prefersReduced) {
+        tiltContainer.addEventListener('pointermove', (e) => {
+          if (isDragging || e.pointerType !== 'mouse') return;
+          const rect = tiltContainer.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          tiltContainer.style.transform = `perspective(900px) rotateX(${(-y * 3.5).toFixed(2)}deg) rotateY(${(x * 3.5).toFixed(2)}deg)`;
+        });
+        tiltContainer.addEventListener('pointerleave', () => {
+          tiltContainer.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+        });
+      }
+
+      // Copy Link Button with Amicro Icon Swap + Toast + Fallback
+      const copyShareBtn = document.getElementById('copyShareBtn');
+      const copyIconDefault = document.getElementById('copyIconDefault');
+      const copyIconDone = document.getElementById('copyIconDone');
+      let copyResetTimer = null;
+
+      function copyTextSafe(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        fallbackCopy(text);
+        return Promise.resolve();
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      if (copyShareBtn) {
+        copyShareBtn.addEventListener('click', () => {
+          copyTextSafe(LANDER_CONFIG.ctaUrl).then(() => {
+            triggerHaptic([10, 30, 10]);
+            copyIconDefault.classList.add('hidden');
+            copyIconDone.classList.remove('hidden');
+            showToast('Link akses disalin!');
+            clearTimeout(copyResetTimer);
+            copyResetTimer = setTimeout(() => {
+              copyIconDone.classList.add('hidden');
+              copyIconDefault.classList.remove('hidden');
+            }, 1600);
+          });
+        });
+      }
+
+      // Copy Voucher Code Button (HEMAT20)
+      const copyVoucherBtn = document.getElementById('copyVoucherBtn');
+      const voucherCopyIcon = document.getElementById('voucherCopyIcon');
+      const voucherDoneIcon = document.getElementById('voucherDoneIcon');
+      const voucherCopyLabel = document.getElementById('voucherCopyLabel');
+      let voucherResetTimer = null;
+
+      if (copyVoucherBtn) {
+        copyVoucherBtn.addEventListener('click', () => {
+          const code = LANDER_CONFIG.voucherCode || 'HEMAT20';
+          copyTextSafe(code).then(() => {
+            triggerHaptic([10, 30, 10]);
+            if (voucherCopyIcon) voucherCopyIcon.classList.add('hidden');
+            if (voucherDoneIcon) voucherDoneIcon.classList.remove('hidden');
+            if (voucherCopyLabel) voucherCopyLabel.textContent = 'Tersalin';
+            showToast(`Kode voucher ${code} disalin!`);
+            clearTimeout(voucherResetTimer);
+            voucherResetTimer = setTimeout(() => {
+              if (voucherDoneIcon) voucherDoneIcon.classList.add('hidden');
+              if (voucherCopyIcon) voucherCopyIcon.classList.remove('hidden');
+              if (voucherCopyLabel) voucherCopyLabel.textContent = 'Salin';
+            }, 1800);
+          });
+        });
+      }
+
+      // Interactive Spotlight Tracking on Feature & CTA Cards
+      document.querySelectorAll('.spotlight-card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      // Accordion Expand/Collapse on Interactive Feature Cards
+      const featureCards = Array.from(document.querySelectorAll('[data-feature-card]'));
+      function syncChevrons() {
+        featureCards.forEach((card) => {
+          const panel = card.querySelector('.expand-panel');
+          const chevron = card.querySelector('.feature-chevron');
+          if (panel && chevron) {
+            chevron.style.transform = panel.classList.contains('is-open') ? 'rotate(180deg)' : 'rotate(0deg)';
+          }
+        });
+      }
+      syncChevrons();
+
+      featureCards.forEach((card) => {
+        const toggleBtn = card.querySelector('.feature-toggle');
+        if (!toggleBtn) return;
+        toggleBtn.addEventListener('click', () => {
+          const panel = card.querySelector('.expand-panel');
+          const willOpen = !panel.classList.contains('is-open');
+          featureCards.forEach((c) => {
+            const p = c.querySelector('.expand-panel');
+            if (p) p.classList.remove('is-open');
+          });
+          if (willOpen) panel.classList.add('is-open');
+          syncChevrons();
+          triggerHaptic(8);
+        });
+      });
+
+      // Card 01 Live Auto-DM Simulator
+      const simTriggerBtn = document.getElementById('simTriggerBtn');
+      const simOutput = document.getElementById('simOutput');
+      const simStatusBadge = document.getElementById('simStatusBadge');
+      if (simTriggerBtn && simOutput && simStatusBadge) {
+        simTriggerBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          triggerHaptic([10, 20, 10]);
+          simOutput.classList.remove('hidden');
+          simOutput.classList.remove('animate-amicro-pop');
+          void simOutput.offsetWidth;
+          simOutput.classList.add('animate-amicro-pop');
+          simStatusBadge.textContent = 'DM Terkirim';
+          simStatusBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 transition-colors duration-180';
+          showToast('Simulasi Auto-DM berhasil dipicu');
+        });
+      }
+
+      // Card 02 Digital vs Affiliate Pill Switcher
+      const usecasePills = Array.from(document.querySelectorAll('.usecase-pill'));
+      const usecaseText = document.getElementById('usecaseText');
+      const usecaseCopy = {
+        digital: 'Kirim link e-book, template, kelas online, atau lead magnet otomatis ke DM tanpa menyuruh audiens klik link di bio.',
+        affiliate: 'Bagikan link produk Shopee, Tokopedia, atau katalog rekomendasi langsung ke DM begitu audiens komentar di Reels.',
+      };
+      usecasePills.forEach((pill) => {
+        pill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          triggerHaptic(8);
+          const key = pill.getAttribute('data-usecase');
+          usecasePills.forEach((p) => {
+            const active = p === pill;
+            p.className = active
+              ? 'usecase-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-white dark:bg-[#2a2a2a] text-black dark:text-white shadow-sm transition-all duration-180 ease-amicro'
+              : 'usecase-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-neutral-500 dark:text-[#767676] transition-all duration-180 ease-amicro';
+          });
+          if (usecaseText && usecaseCopy[key]) usecaseText.textContent = usecaseCopy[key];
+        });
+      });
+
+      window.addEventListener('resize', () => updateCarouselUI(false));
+      updateCarouselUI(false);
+    })();
+  </script>
+</body>
+</html>
